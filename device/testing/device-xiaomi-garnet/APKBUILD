@@ -1,0 +1,51 @@
+# Maintainer: ximi <ximiyadka124@proton.me>
+pkgname=device-xiaomi-garnet
+pkgdesc="Xiaomi Redmi Note 13 Pro 5G"
+pkgver=1
+pkgrel=1
+url="https://postmarketos.org"
+license="MIT"
+arch="aarch64"
+options="!check !archcheck"
+depends="
+	firmware-xiaomi-garnet
+	linux-xiaomi-garnet
+	mesa-dri-gallium
+	mesa-vulkan-freedreno
+	postmarketos-base
+	tqftpserv
+	u-boot-xiaomi-garnet
+	"
+makedepends="devicepkg-dev"
+subpackages="$pkgname-openrc $pkgname-systemd"
+install="$pkgname.post-install"
+source="
+	deviceinfo
+	30-garnet.files
+	90-garnet-wpss.rules
+	garnet-wpss.initd
+	garnet-wpss.service
+	garnet-wpss-start
+	"
+
+build() {
+	devicepkg_build $startdir $pkgname
+}
+
+package() {
+	devicepkg_package $startdir $pkgname
+	install -Dm644 "$srcdir"/30-garnet.files "$pkgdir"/usr/share/mkinitfs/files/30-garnet.files
+	install -Dm755 "$srcdir"/garnet-wpss-start "$pkgdir"/usr/bin/garnet-wpss-start
+	install -Dm755 "$srcdir"/garnet-wpss.initd "$pkgdir"/etc/init.d/garnet-wpss
+	install -Dm644 "$srcdir"/garnet-wpss.service "$pkgdir"/usr/lib/systemd/system/garnet-wpss.service
+	install -Dm644 "$srcdir"/90-garnet-wpss.rules "$pkgdir"/usr/lib/udev/rules.d/90-garnet-wpss.rules
+}
+
+sha512sums="
+3000f570a09432035e917a07ff5aa7497b51e0266b1173f1c1f59415a78a5aa7e9d6405e5a9d3027351e4c61c8857effa8fddcccfbdbab4a74bdc4e61cbdb27c  deviceinfo
+31b39104714946c4fadd23ede799bee27677837efe4efd73094fd1aeb77b4eaf2d70b52fef85fc0dddf2f1335664725a976dff679c05e75b4ef5911d05fb04f2  30-garnet.files
+485c7977f5e32484e205c0df51e1303bce4cebb6494844d6762e1b8d6682fc8359b78b19057b2be4b2d697f055241eda1a2f8574b4679e16e5b1c9a35517d4c7  90-garnet-wpss.rules
+b77e615432c07925d207463e1876a5d98dc710d9d369e4be1e6a58f61eafd460e03b4b3cd2674b8e7dcabaae398a5d1f910d49180e5e6f4bbfb7b3678fd3b25f  garnet-wpss.initd
+d98a07b70924e6f6464e4674309ec6c7014a075d32b2d9dcd15c78a1adc848f5010357bc7349eecf1f1a3c1d03d9b917045450a72bc08904cb354dc3b714d9cb  garnet-wpss.service
+11afd809d636244eeff19fd9956ea7abc2eca3f48f4284ba88f3d78d5328fb8993c2df25b38afb8a3964e7b49b6c74ccaf0f4cb3a608ea79919b5793697de08f  garnet-wpss-start
+"

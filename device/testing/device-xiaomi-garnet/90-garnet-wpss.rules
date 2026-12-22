@@ -1,0 +1,2 @@
+# Pull in the WPSS starter (systemd); OpenRC uses its init script
+ACTION=="add", SUBSYSTEM=="remoteproc", ATTR{name}=="wpss", TAG+="systemd", ENV{SYSTEMD_WANTS}+="garnet-wpss.service"

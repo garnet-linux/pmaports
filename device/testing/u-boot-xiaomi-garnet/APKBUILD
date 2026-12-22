@@ -1,0 +1,29 @@
+# Maintainer: ximi <ximiyadka124@proton.me>
+pkgname=u-boot-xiaomi-garnet
+pkgver=2027.01_git20261218
+pkgrel=1
+pkgdesc="U-Boot for Redmi Note 13 Pro 5G, packed as Android boot image"
+url="https://github.com/garnet-linux/u-boot"
+arch="aarch64"
+license="GPL-2.0-or-later"
+options="!check !strip pmb:cross-native"
+makedepends="bash bc bison dtc flex gnutls-dev linux-headers android-tools-mkbootimg openssl-dev py3-elftools py3-setuptools python3 python3-dev swig util-linux-dev"
+_commit="ff0e7a6933d1ee9d0cb699673bd6f679ba89b78a"
+source="u-boot-$_commit.tar.gz::https://github.com/garnet-linux/u-boot/archive/$_commit.tar.gz"
+builddir="$srcdir/u-boot-$_commit"
+
+build() {
+	unset LDFLAGS
+	make CC="${CC:-gcc}" xiaomi_garnet_defconfig qcom-phone.config
+	make CC="${CC:-gcc}"
+	gzip -nkf u-boot.bin
+	mkbootimg --header_version 4 --kernel u-boot.bin.gz -o u-boot.img
+}
+
+package() {
+	install -Dm644 u-boot.img "$pkgdir"/boot/boot.img
+}
+
+sha512sums="
+6dbbc578cdbb2904c68b880dae1bb9fd04472d3a9a0f8effd5163ce8fc63ed4ed952ceacb832355180587ad35a237a5aa61433afc576328aff0a53c5e06e5da8  u-boot-ff0e7a6933d1ee9d0cb699673bd6f679ba89b78a.tar.gz
+"

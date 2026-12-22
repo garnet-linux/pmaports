@@ -1,0 +1,41 @@
+# Maintainer: ximi <ximiyadka124@proton.me>
+_flavor=xiaomi-garnet
+pkgname=linux-$_flavor
+pkgver=7.3.0
+pkgrel=0
+pkgdesc="Mainline-based kernel for Redmi Note 13 Pro 5G"
+url="https://gitlab.com/ximiyad123/linux"
+arch="aarch64"
+license="GPL-2.0-only"
+options="!strip !check !tracedeps pmb:cross-native"
+makedepends="bash bison elfutils-dev findutils flex linux-headers openssl-dev perl python3 zstd"
+_commit="f8ed6f5a1cf1aa9884a64578cc1c9ca476b6413d"
+source="linux-$_commit.tar.gz::https://gitlab.com/ximiyad123/linux/-/archive/$_commit/linux-$_commit.tar.gz
+	pmos.config
+	"
+builddir="$srcdir/linux-$_commit"
+
+prepare() {
+	default_prepare
+	cp "$srcdir"/pmos.config arch/arm64/configs/
+	make ARCH=arm64 defconfig garnet-display-panel.config pmos.config
+}
+
+build() {
+	unset LDFLAGS
+	make ARCH=arm64 CC="${CC:-gcc}" KBUILD_BUILD_VERSION="$((pkgrel + 1))-postmarketOS" Image dtbs modules
+}
+
+package() {
+	install -Dm644 arch/arm64/boot/Image "$pkgdir"/boot/vmlinuz
+	make ARCH=arm64 INSTALL_MOD_PATH="$pkgdir"/usr INSTALL_MOD_STRIP=1 \
+		INSTALL_DTBS_PATH="$pkgdir"/boot/dtbs modules_install dtbs_install
+	rm -f "$pkgdir"/usr/lib/modules/*/build "$pkgdir"/usr/lib/modules/*/source
+	install -Dm644 include/config/kernel.release \
+		"$pkgdir"/usr/share/kernel/$_flavor/kernel.release
+}
+
+sha512sums="
+53373c4ffd5bf4c554b4c8844c31c8697045d48bc73e6875c03e43c39fa62d22156ad508e62958a4f881b13d158f55d31866e80387031c52f5647bc4b84e8116  linux-f8ed6f5a1cf1aa9884a64578cc1c9ca476b6413d.tar.gz
+bac2679e1fbcbe5c4bca73b1e8ca797b120487a7147f1c360be334381ddbbde17cc3a54b6c3dd0f8592f97117adce5072bb6c535d271cc4052ea1ab9f5b0f349  pmos.config
+"

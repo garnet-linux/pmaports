@@ -1,0 +1,49 @@
+# Maintainer: ximi <ximiyadka124@proton.me>
+pkgname=firmware-xiaomi-garnet
+pkgver=0_git20261221
+pkgrel=1
+pkgdesc="Firmware and audio config for Redmi Note 13 Pro 5G"
+url="https://github.com/garnet-linux/debian-garnet-builder"
+arch="aarch64"
+license="proprietary BSD-3-Clause"
+makedepends="alsa-utils m4"
+options="!check !strip !archcheck !tracedeps"
+_topology=592149f12d1606ba905f4a70dfa4d436c3aac160
+source="
+	audioreach-topology-$_topology.tar.gz::https://github.com/linux-msm/audioreach-topology/archive/$_topology.tar.gz
+	linux-firmware-garnet.tar.gz
+	garnet.m4
+	HiFi.conf
+	Garnet.conf
+	"
+builddir="$srcdir"
+
+build() {
+	m4 -I "$srcdir/audioreach-topology-$_topology" "$srcdir"/garnet.m4 > Garnet.tplg.conf
+	alsatplg -c Garnet.tplg.conf -o Garnet-tplg.bin
+}
+
+package() {
+	local fw="$pkgdir"/usr/lib/firmware
+	local ucm="$pkgdir"/usr/share/alsa/ucm2
+	mkdir -p "$srcdir"/fw "$fw"/qcom/sm7435 "$fw"/updates/qcom
+	tar -xzf "$srcdir"/linux-firmware-garnet.tar.gz -C "$srcdir"/fw
+	cd "$srcdir"/fw
+	cp -r qcom/sm7435/. "$fw"/qcom/sm7435/
+	install -m644 "$srcdir"/Garnet-tplg.bin "$fw"/qcom/sm7435/
+	install -m644 fs19xx.fsm "$fw"/
+	# updates/ avoids file conflicts with linux-firmware
+	cp -r qca ath10k "$fw"/updates/
+	cp qcom/a710_sqe.fw qcom/gmu_gen70000.bin "$fw"/updates/qcom/
+
+	install -Dm644 "$srcdir"/HiFi.conf "$ucm"/Qualcomm/sm7435/Garnet/HiFi.conf
+	install -Dm644 "$srcdir"/Garnet.conf "$ucm"/conf.d/sm7435/Garnet.conf
+}
+
+sha512sums="
+1bf6081c4140806ebb8096124756cd6e6f0303f444770168ac9ce45783eab5f2c75395c8ac5df97fb63ba4df2c6938d0751fe2221e0d7d2b14cf141904502f25  audioreach-topology-592149f12d1606ba905f4a70dfa4d436c3aac160.tar.gz
+7e86c79bba078e1718dc30283458f54d94f913fe366c40be31a28051dcceb375da61a3fdf970a6a5a30d64bd3524f9dc0b407afab05b63e1ff9fddc7cf6a7795  linux-firmware-garnet.tar.gz
+a846d9b890e6ead7197a6c597937185db00f103040fe4b51b81b185be0987f87568e72258bf0c58de7e6ed0a9546df8640cf55b1e24137f7a8123cc3dcfd89d5  garnet.m4
+f570af922439a30b46ac40f830e69001654544af40073aabc0a10801b68c2b524a9f988e077531277a075af7ac9292b76a1879f5524e66bc42816086be830381  HiFi.conf
+19e6a171d8ddafa88de02c91334ea4eeb2767825646d547bd849787e9a66d017ef8f4d3f810b9f9051910153817b21524fa9507933550e072f6969220ec0f6cf  Garnet.conf
+"
